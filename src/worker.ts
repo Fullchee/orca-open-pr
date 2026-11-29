@@ -2,16 +2,24 @@ import { execFile } from 'node:child_process'
 import type { Activate } from 'orca/worker'
 import { findPullRequest, orcaCliPath, type FindPullRequest, type RunOrca } from './pull-request.ts'
 
-export type Deps = { runOrca: RunOrca; findByBranch: FindPullRequest; openUrl: (url: string) => Promise<void> }
+export type Deps = { runOrca: RunOrca; findByBranch: FindPullRequest }
 
-export function createActivate({ runOrca, findByBranch, openUrl }: Deps): Activate {
+/** Opens the URL in a browser tab of the workspace, brought to the front; resolves with the CLI's error, if any. */
+async function openInOrcaBrowser(runOrca: RunOrca, workspaceId: string, url: string): Promise<string | null> {
+  const answer = JSON.parse(await runOrca(['tab', 'create', '--url', url, '--worktree', workspaceId, '--focus', '--json'])) as
+    | { ok: true }
+    | { ok: false; error: { message: string } }
+  return answer.ok ? null : answer.error.message
+}
+
+export function createActivate({ runOrca, findByBranch }: Deps): Activate {
   return (orca) => {
     orca.commands.register('open-pr.open', async () => {
       // The worker runs from `/`, so the CLI's `--worktree active` can't find the workspace.
       const workspaceId = (await orca.host.call('workspace.readContext', {}))?.workspaceId
       const lookup = await findPullRequest(workspaceId, runOrca, findByBranch)
-      if ('url' in lookup) await openUrl(lookup.url)
-      else await orca.host.call('notifications.show', { title: 'Open pull request', body: lookup.problem })
+      const problem = 'url' in lookup ? await openInOrcaBrowser(runOrca, workspaceId!, lookup.url) : lookup.problem
+      if (problem) await orca.host.call('notifications.show', { title: 'Open pull request', body: problem })
     })
   }
 }
@@ -38,8 +46,5 @@ export default createActivate({
     } catch {
       return null
     }
-  },
-  openUrl: async (url) => {
-    await run('open', [url])
   },
 })

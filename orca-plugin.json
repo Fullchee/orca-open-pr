@@ -5,7 +5,7 @@
   "id": "open-pr",
   "name": "Open Pull Request",
   "version": "0.1.0",
-  "description": "Opens the focused workspace's pull request in your browser with one key press (⌘⌥P) or a status bar button. macOS only.",
+  "description": "Opens the focused workspace's pull request in Orca's browser with one key press (⌘⌥P) or a status bar button. macOS only.",
   "author": { "name": "Fullchee Zhang", "url": "https://github.com/Fullchee" },
   "repository": "https://github.com/Fullchee/orca-open-pr",
   "license": "MIT",
@@ -13,14 +13,15 @@
   "main": "src/worker.ts",
   "capabilities": [{ "kind": "workspace:read" }, { "kind": "notifications:show" }],
   "contributes": {
-    "commands": [{ "id": "open-pr.open", "title": "Open this workspace's pull request in the browser" }],
+    "commands": [{ "id": "open-pr.open", "title": "Open this workspace's pull request in Orca's browser" }],
     "keybindings": [{ "command": "open-pr.open", "key": "Mod+Alt+P" }],
     "statusBarItems": [
       {
         "id": "open",
-        "text": "Open PR",
+        "text": "PR",
+        "tone": "accent",
         "icon": "open-external",
-        "tooltip": "Open this workspace's pull request in the browser (⌘⌥P)",
+        "tooltip": "Open this workspace's pull request in Orca's browser (⌘⌥P)",
         "command": "open-pr.open"
       }
     ]
