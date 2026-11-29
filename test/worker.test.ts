@@ -7,11 +7,22 @@ const PR_URL = 'https://github.com/o/r/pull/7'
 
 type WorktreeFields = { linkedPR?: number | null; linkedItems?: unknown[]; branch?: string | null }
 
-async function mount({ context = focused as unknown, worktree = {} as WorktreeFields, branchUrl = null as string | null, cliError = '' }) {
+async function mount({
+  context = focused as unknown,
+  worktree = {} as WorktreeFields,
+  branchUrl = null as string | null,
+  cliError = '',
+  tabError = '',
+}) {
   const opened: string[] = []
   const ghPaths: string[] = []
   const orcaArgs: string[][] = []
   const runOrca = async (args: string[]) => {
+    if (args[0] === 'tab') {
+      opened.push(args[3])
+      assert.deepEqual(args, ['tab', 'create', '--url', args[3], '--worktree', 'identity:w', '--focus', '--json'])
+      return JSON.stringify(tabError ? { ok: false, error: { message: tabError } } : { ok: true, result: {} })
+    }
     orcaArgs.push(args)
     if (cliError) return JSON.stringify({ ok: false, error: { message: cliError } })
     const result = { worktree: { path: '/repo/wt', branch: 'refs/heads/feat-x', linkedPR: null, linkedItems: [], ...worktree } }
@@ -22,7 +33,6 @@ async function mount({ context = focused as unknown, worktree = {} as WorktreeFi
       default: createActivate({
         runOrca,
         findByBranch: async (path) => (ghPaths.push(path), branchUrl),
-        openUrl: async (url) => void opened.push(url),
       }),
     },
     { host: mockHost({ results: { 'workspace.readContext': context, 'notifications.show': { delivered: true } } }) },
@@ -32,7 +42,7 @@ async function mount({ context = focused as unknown, worktree = {} as WorktreeFi
   return { opened, ghPaths, orcaArgs, notes: notes.map((note) => note.body) }
 }
 
-test('opens the pull request Orca linked to the workspace without asking gh', async () => {
+test('opens the pull request Orca linked to the workspace in its browser without asking gh', async () => {
   const linkedItems = [
     { provider: 'github', type: 'pr', number: 3, url: 'https://github.com/o/r/pull/3' },
     { provider: 'github', type: 'pr', number: 7, url: PR_URL },
@@ -48,6 +58,12 @@ test('ignores a pull request an agent only mentioned and asks gh for the branch'
   const { opened, ghPaths } = await mount({ worktree: { linkedPR: null, linkedItems }, branchUrl: PR_URL })
   assert.deepEqual(ghPaths, ['/repo/wt'])
   assert.deepEqual(opened, [PR_URL])
+})
+
+test('shows the error when Orca cannot open the browser tab', async () => {
+  const { opened, notes } = await mount({ branchUrl: PR_URL, tabError: 'No desktop shows this host' })
+  assert.deepEqual(opened, [PR_URL])
+  assert.deepEqual(notes, ['No desktop shows this host'])
 })
 
 test('names the branch when it has no pull request', async () => {
