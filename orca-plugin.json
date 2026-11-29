@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "open-pr",
+  "name": "Open Pull Request",
+  "version": "0.1.0",
+  "description": "Opens the focused workspace's pull request in your browser with one key press (⌘⌥P) or a status bar button. macOS only.",
+  "author": { "name": "Fullchee Zhang", "url": "https://github.com/Fullchee" },
+  "repository": "https://github.com/Fullchee/orca-open-pr",
+  "license": "MIT",
+  "engines": { "orca": ">=1.4.248" },
+  "main": "src/worker.ts",
+  "capabilities": [{ "kind": "workspace:read" }, { "kind": "notifications:show" }],
+  "contributes": {
+    "commands": [{ "id": "open-pr.open", "title": "Open this workspace's pull request in the browser" }],
+    "keybindings": [{ "command": "open-pr.open", "key": "Mod+Alt+P" }],
+    "statusBarItems": [
+      {
+        "id": "open",
+        "text": "Open PR",
+        "icon": "open-external",
+        "tooltip": "Open this workspace's pull request in the browser (⌘⌥P)",
+        "command": "open-pr.open"
+      }
+    ]
+  }
+}

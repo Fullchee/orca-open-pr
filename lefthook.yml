@@ -1,0 +1,33 @@
+pre-commit:
+  # A script, not a command: lefthook skips commands when a commit has no staged files.
+  scripts:
+    no-commit-to-main.sh:
+      runner: bash
+  commands:
+    # Formats staged files and stages the result, so a commit never fails on style alone.
+    format:
+      glob: '*.{js,ts,tsx,json,jsonc,md,yml,yaml}'
+      run: bunx oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    typecheck:
+      glob: '*.{ts,tsx}'
+      run: bun run typecheck
+    # Fails when a `uses:` line changes without `gh actions-lock` updating .github/workflows/actions.lock.
+    actions-lock:
+      glob: '.github/workflows/*'
+      run: gh actions-lock --no-fix
+
+pre-push:
+  # A script, not a command: lefthook skips commands when a push adds no new files.
+  scripts:
+    no-push-to-main.sh:
+      use_stdin: true
+      runner: bash
+  commands:
+    lint:
+      glob: '*.{ts,tsx}'
+      run: bunx oxlint {push_files}
+    # Needs the Orca app, so CI can't run it.
+    test:
+      glob: '*.{ts,tsx}'
+      run: bun run test
