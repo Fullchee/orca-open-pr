@@ -29,18 +29,18 @@ jobs:
         if: ${{ !cancelled() }}
       - run: bun run typecheck
         if: ${{ !cancelled() }}
-      # `orca plugin test` resolves `orca/testing` from an Orca install; the headless server build ships it.
+      # `orca plugin test` loads `orca/testing` from the desktop app; the server build doesn't ship it.
       - name: Install the Orca CLI
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
           ORCA_VERSION: v1.4.282
         run: |
-          gh release download "$ORCA_VERSION" --repo stablyai/orca --pattern orca-server-linux-x64.tar.gz --output "$RUNNER_TEMP/orca.tar.gz"
-          mkdir "$RUNNER_TEMP/orca"
-          tar xzf "$RUNNER_TEMP/orca.tar.gz" -C "$RUNNER_TEMP/orca" --strip-components=1
-          ln -s "$RUNNER_TEMP/orca/bin/orca-ide" "$RUNNER_TEMP/orca/bin/orca"
-          echo "$RUNNER_TEMP/orca/bin" >> "$GITHUB_PATH"
+          gh release download "$ORCA_VERSION" --repo stablyai/orca --pattern 'orca-ide_*_amd64.deb' --output "$RUNNER_TEMP/orca.deb"
+          dpkg-deb -x "$RUNNER_TEMP/orca.deb" "$RUNNER_TEMP/orca"
+          mkdir "$RUNNER_TEMP/bin"
+          ln -s "$RUNNER_TEMP/orca/opt/Orca/resources/bin/orca-ide" "$RUNNER_TEMP/bin/orca"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: bun run test
         if: ${{ !cancelled() }}
       - run: bun run validate
