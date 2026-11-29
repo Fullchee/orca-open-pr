@@ -33,10 +33,19 @@ async function mount({
       default: createActivate({
         runOrca,
         findByBranch: async (path) => (ghPaths.push(path), branchUrl),
+        readState: async () => null,
       }),
     },
-    { host: mockHost({ results: { 'workspace.readContext': context, 'notifications.show': { delivered: true } } }) },
+    {
+      host: mockHost({
+        results: { 'workspace.readContext': context, 'notifications.show': { delivered: true }, 'statusBar.update': { ok: true } },
+      }),
+    },
   )
+  // Starting the worker paints the status bar for the focused workspace; count only the command's calls.
+  while (worker.host.callsOf('statusBar.update').length === 0) await new Promise((resolve) => setImmediate(resolve))
+  orcaArgs.length = 0
+  ghPaths.length = 0
   await worker.command('open-pr.open')
   const notes = worker.host.callsOf('notifications.show') as { body: string }[]
   return { opened, ghPaths, orcaArgs, notes: notes.map((note) => note.body) }
