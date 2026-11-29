@@ -1,0 +1,19 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['github>Fullchee/renovate-config'],
+
+  // Action bumps also need `gh actions-lock` to rewrite .github/workflows/actions.lock, which Renovate can't run.
+  enabledManagers: ['bun'],
+
+  packageRules: [
+    {
+      matchDepTypes: ['devDependencies'],
+      matchUpdateTypes: ['minor', 'patch'],
+      groupName: 'dev dependencies',
+    },
+    {
+      matchPackageNames: ['oxlint', 'oxlint-tsgolint', 'oxfmt'],
+      groupName: 'oxc tooling',
+    },
+  ],
+}
