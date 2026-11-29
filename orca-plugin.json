@@ -14,12 +14,13 @@
   "capabilities": [{ "kind": "workspace:read" }, { "kind": "notifications:show" }],
   "contributes": {
     "commands": [{ "id": "open-pr.open", "title": "Open this workspace's pull request in Orca's browser" }],
+    "events": [{ "on": "workspace.changed" }],
     "keybindings": [{ "command": "open-pr.open", "key": "Mod+Alt+P" }],
     "statusBarItems": [
       {
         "id": "open",
         "text": "PR",
-        "tone": "accent",
+        "tone": "neutral",
         "icon": "open-external",
         "tooltip": "Open this workspace's pull request in Orca's browser (⌘⌥P)",
         "command": "open-pr.open"
