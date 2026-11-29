@@ -3,7 +3,17 @@
   extends: ['github>Fullchee/renovate-config'],
 
   // Action bumps also need `gh actions-lock` to rewrite .github/workflows/actions.lock, which Renovate can't run.
-  enabledManagers: ['bun'],
+  enabledManagers: ['bun', 'custom.regex'],
+
+  customManagers: [
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^\\.github/workflows/ci\\.yml$/'],
+      matchStrings: ['ORCA_VERSION: (?<currentValue>v\\S+)'],
+      depNameTemplate: 'stablyai/orca',
+      datasourceTemplate: 'github-releases',
+    },
+  ],
 
   packageRules: [
     {
