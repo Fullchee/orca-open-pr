@@ -1,16 +1,16 @@
 # Open Pull Request for Orca
 
-An [Orca](https://orca.dev) plugin that opens the focused workspace's pull request in Orca's browser with one key press. macOS only.
+An [Orca](https://orca.dev) plugin that shows the focused workspace's pull request state in the status bar, and opens Source Control with one key press. macOS only.
 
 ## Use
 
 - **Keyboard**: press ⌘⌥P.
 - **Mouse**: click **PR** in the status bar.
-- **Rebind**: find "Open this workspace's pull request in Orca's browser" under **Plugins** in Orca's keyboard shortcuts.
+- **Rebind**: find "Show this workspace's pull request in Source Control" under **Plugins** in Orca's keyboard shortcuts.
 
-It opens the pull request Orca linked to the workspace, in a browser tab of that workspace. If Orca linked none, it asks `gh` for the pull request of the workspace's branch. When there is none, a notification says so.
+Either one opens Orca's Source Control sidebar, which shows the pull request.
 
-The **PR** button's colour and icon show the pull request's state. It updates when you switch workspaces and every minute.
+The **PR** button's colour and icon show the pull request's state: the one Orca linked to the workspace, else the one `gh` finds for its branch. It updates when you switch workspaces and every minute.
 
 | State           | Colour                                   | Icon   |
 | --------------- | ---------------------------------------- | ------ |
@@ -38,9 +38,9 @@ You need macOS, Orca with plugins turned on (Settings → Plugins), and the [Git
 
 ## Access
 
-- **Full access (`trusted-worker`)**: the worker runs the `orca` CLI to read the workspace and open the browser tab, and `gh` to find the branch's pull request.
+- **Full access (`trusted-worker`)**: the worker runs the `orca` CLI to read the workspace, and `gh` to find the pull request and its state.
 - **`workspace:read`**: tells the worker which workspace is focused.
-- **`notifications:show`**: tells you when the workspace has no pull request.
+- **`workspace:write`**: opens the Source Control sidebar.
 
 ## Develop
 

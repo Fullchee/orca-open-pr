@@ -5,15 +5,15 @@
   "id": "open-pr",
   "name": "Open Pull Request",
   "version": "0.5.0",
-  "description": "Opens the focused workspace's pull request in Orca's browser with one key press (⌘⌥P) or a status bar button. macOS only.",
+  "description": "Colours a status bar button by the focused workspace's pull request state; press it or ⌘⌥P to show Source Control. macOS only.",
   "author": { "name": "Fullchee Zhang", "url": "https://github.com/Fullchee" },
   "repository": "https://github.com/Fullchee/orca-open-pr",
   "license": "MIT",
   "engines": { "orca": ">=1.4.248" },
   "main": "src/worker.ts",
-  "capabilities": [{ "kind": "workspace:read" }, { "kind": "notifications:show" }],
+  "capabilities": [{ "kind": "workspace:read" }, { "kind": "workspace:write" }],
   "contributes": {
-    "commands": [{ "id": "open-pr.open", "title": "Open this workspace's pull request in Orca's browser" }],
+    "commands": [{ "id": "open-pr.open", "title": "Show this workspace's pull request in Source Control" }],
     "events": [{ "on": "workspace.changed" }],
     "keybindings": [{ "command": "open-pr.open", "key": "Mod+Alt+P" }],
     "statusBarItems": [
@@ -22,7 +22,7 @@
         "text": "PR",
         "tone": "neutral",
         "icon": "open-external",
-        "tooltip": "Open this workspace's pull request in Orca's browser (⌘⌥P)",
+        "tooltip": "Show this workspace's pull request in Source Control (⌘⌥P)",
         "command": "open-pr.open"
       }
     ]

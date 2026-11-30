@@ -8,14 +8,6 @@ export type Deps = { runOrca: RunOrca; findByBranch: FindPullRequest; readState:
 // A pull request merges or leaves draft while its workspace stays focused, so the button re-checks it.
 const REFRESH_MS = 60_000
 
-/** Opens the URL in a browser tab of the workspace, brought to the front; resolves with the CLI's error, if any. */
-async function openInOrcaBrowser(runOrca: RunOrca, workspaceId: string, url: string): Promise<string | null> {
-  const answer = JSON.parse(await runOrca(['tab', 'create', '--url', url, '--worktree', workspaceId, '--focus', '--json'])) as
-    | { ok: true }
-    | { ok: false; error: { message: string } }
-  return answer.ok ? null : answer.error.message
-}
-
 export function createActivate({ runOrca, findByBranch, readState }: Deps): Activate {
   return (orca) => {
     let latestRefresh = 0
@@ -38,13 +30,8 @@ export function createActivate({ runOrca, findByBranch, readState }: Deps): Acti
     })
     setInterval(() => void refreshLogged(shown ?? undefined), REFRESH_MS).unref()
 
-    orca.commands.register('open-pr.open', async () => {
-      // The worker runs from `/`, so the CLI's `--worktree active` can't find the workspace.
-      const workspaceId = (await orca.host.call('workspace.readContext', {}))?.workspaceId
-      const lookup = await findPullRequest(workspaceId, runOrca, findByBranch)
-      const problem = 'url' in lookup ? await openInOrcaBrowser(runOrca, workspaceId!, lookup.url) : lookup.problem
-      if (problem) await orca.host.call('notifications.show', { title: 'Open pull request', body: problem })
-    })
+    // Orca's own Source Control sidebar shows the pull request and its checks; this action only ever opens it.
+    orca.commands.register('open-pr.open', () => orca.host.call('commands.run', { action: 'sidebar.sourceControl.toggle' }))
   }
 }
 

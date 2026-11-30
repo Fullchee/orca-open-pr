@@ -10,7 +10,7 @@ export type Look = {
   tooltip: string
 }
 
-const OPEN_IT = "open it in Orca's browser (⌘⌥P)"
+const SHOW_IT = 'show it in Source Control (⌘⌥P)'
 
 // Orca offers no purple tone and the theme's accent can look like plain text, so each state also has its own icon.
 const LOOKS = {
@@ -25,7 +25,7 @@ export async function lookOf(lookup: Lookup, readState: ReadState): Promise<Look
   // statusBar.update keeps fields it isn't given, so every look names its icon.
   if ('problem' in lookup) return { tone: 'neutral', icon: 'remove', tooltip: lookup.problem }
   const pullRequest = await readState(lookup.url)
-  if (!pullRequest) return { tone: 'neutral', icon: 'open-external', tooltip: `Pull request: ${OPEN_IT}` }
+  if (!pullRequest) return { tone: 'neutral', icon: 'open-external', tooltip: `Pull request: ${SHOW_IT}` }
   const { tone, icon, label } = LOOKS[pullRequest.isDraft && pullRequest.state === 'OPEN' ? 'DRAFT' : pullRequest.state]
-  return { tone, icon, tooltip: `${label} pull request: ${OPEN_IT}` }
+  return { tone, icon, tooltip: `${label} pull request: ${SHOW_IT}` }
 }

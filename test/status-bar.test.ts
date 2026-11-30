@@ -75,7 +75,7 @@ test('swaps the icon when switching to a workspace in another state', async () =
 test('names the state in the tooltip', async () => {
   const { focus, updates } = await mountWithStates({ [urlOf('a')]: { state: 'MERGED', isDraft: false } })
   await focus('a')
-  assert.equal(updates()[0].tooltip, "Merged pull request: open it in Orca's browser (⌘⌥P)")
+  assert.equal(updates()[0].tooltip, 'Merged pull request: show it in Source Control (⌘⌥P)')
 })
 
 test('skips the lookup when only the terminals of the focused workspace change', async () => {
