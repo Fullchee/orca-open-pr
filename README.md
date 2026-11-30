@@ -10,15 +10,15 @@ An [Orca](https://orca.dev) plugin that opens the focused workspace's pull reque
 
 It opens the pull request Orca linked to the workspace, in a browser tab of that workspace. If Orca linked none, it asks `gh` for the pull request of the workspace's branch. When there is none, a notification says so.
 
-The **PR** button's colour shows the pull request's state. It updates when you switch workspaces and every minute.
+The **PR** button's colour and icon show the pull request's state. It updates when you switch workspaces and every minute.
 
-| State           | Colour                                                  |
-| --------------- | ------------------------------------------------------- |
-| Open            | Green                                                   |
-| Draft           | Amber                                                   |
-| Merged          | Your theme's accent, with a ✓ icon (Orca has no purple) |
-| Closed          | Red                                                     |
-| No pull request | Grey                                                    |
+| State           | Colour                                   | Icon   |
+| --------------- | ---------------------------------------- | ------ |
+| Open            | Green                                    | Branch |
+| Draft           | Amber                                    | Pencil |
+| Merged          | Your theme's accent (Orca has no purple) | ✓      |
+| Closed          | Red                                      | ✕      |
+| No pull request | Grey                                     | Minus  |
 
 ## Install
 

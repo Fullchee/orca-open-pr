@@ -27,45 +27,39 @@ async function mountWithStates(states: Record<string, PullRequestState | null | 
   return { worker, focus, updates }
 }
 
-async function toneFor(state: PullRequestState | null) {
+async function looksFor(state: PullRequestState | null) {
   const { focus, updates } = await mountWithStates({ [urlOf('a')]: state })
   await focus('a')
-  return updates().map(({ tone }) => tone)
+  return updates().map(({ tone, icon }) => ({ tone, icon }))
 }
 
-test('colours an open pull request green', async () => {
-  assert.deepEqual(await toneFor({ state: 'OPEN', isDraft: false }), ['success'])
+test('shows an open pull request green with a branch icon', async () => {
+  assert.deepEqual(await looksFor({ state: 'OPEN', isDraft: false }), [{ tone: 'success', icon: 'branch' }])
 })
 
-test('colours a draft pull request amber', async () => {
-  assert.deepEqual(await toneFor({ state: 'OPEN', isDraft: true }), ['warning'])
+test('shows a draft pull request amber with a pencil icon', async () => {
+  assert.deepEqual(await looksFor({ state: 'OPEN', isDraft: true }), [{ tone: 'warning', icon: 'edit' }])
 })
 
-test('colours a merged pull request with the theme accent', async () => {
-  assert.deepEqual(await toneFor({ state: 'MERGED', isDraft: false }), ['accent'])
+test('shows a merged pull request in the theme accent with a check icon', async () => {
+  assert.deepEqual(await looksFor({ state: 'MERGED', isDraft: false }), [{ tone: 'accent', icon: 'check' }])
 })
 
-test('colours a closed pull request red', async () => {
-  assert.deepEqual(await toneFor({ state: 'CLOSED', isDraft: false }), ['danger'])
+test('shows a closed pull request red with a cross icon', async () => {
+  assert.deepEqual(await looksFor({ state: 'CLOSED', isDraft: false }), [{ tone: 'danger', icon: 'close' }])
 })
 
 test('greys the button when gh cannot read the pull request', async () => {
-  assert.deepEqual(await toneFor(null), ['neutral'])
+  assert.deepEqual(await looksFor(null), [{ tone: 'neutral', icon: 'open-external' }])
 })
 
 test('greys the button and names the problem when the workspace has no pull request', async () => {
   const { focus, updates } = await mountWithStates({})
   await focus('none')
-  assert.deepEqual(updates(), [{ id: 'open', tone: 'neutral', icon: 'open-external', tooltip: 'No pull request for feat-x.' }])
+  assert.deepEqual(updates(), [{ id: 'open', tone: 'neutral', icon: 'remove', tooltip: 'No pull request for feat-x.' }])
 })
 
-test('marks a merged pull request with a check icon', async () => {
-  const { focus, updates } = await mountWithStates({ [urlOf('a')]: { state: 'MERGED', isDraft: false } })
-  await focus('a')
-  assert.equal(updates()[0].icon, 'check')
-})
-
-test('puts the usual icon back after leaving a merged pull request', async () => {
+test('swaps the icon when switching to a workspace in another state', async () => {
   const { focus, updates } = await mountWithStates({
     [urlOf('a')]: { state: 'MERGED', isDraft: false },
     [urlOf('b')]: { state: 'OPEN', isDraft: false },
@@ -74,7 +68,7 @@ test('puts the usual icon back after leaving a merged pull request', async () =>
   await focus('b')
   assert.deepEqual(
     updates().map(({ icon }) => icon),
-    ['check', 'open-external'],
+    ['check', 'branch'],
   )
 })
 
