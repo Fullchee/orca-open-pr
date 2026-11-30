@@ -2,7 +2,7 @@ import { assert, mockHost, mountWorker, test } from 'orca/testing'
 import type { PullRequestState } from '../src/status-bar.ts'
 import { createActivate } from '../src/worker.ts'
 
-type Update = { id: string; tone: string; tooltip: string }
+type Update = { id: string; tone: string; icon: string; tooltip: string }
 
 const contextOf = (workspaceId: string) => ({ workspaceId, branch: 'feat-x', displayName: 'feat-x', terminals: [] })
 const urlOf = (workspaceId: string) => `https://github.com/o/r/pull/${workspaceId}`
@@ -56,7 +56,26 @@ test('greys the button when gh cannot read the pull request', async () => {
 test('greys the button and names the problem when the workspace has no pull request', async () => {
   const { focus, updates } = await mountWithStates({})
   await focus('none')
-  assert.deepEqual(updates(), [{ id: 'open', tone: 'neutral', tooltip: 'No pull request for feat-x.' }])
+  assert.deepEqual(updates(), [{ id: 'open', tone: 'neutral', icon: 'open-external', tooltip: 'No pull request for feat-x.' }])
+})
+
+test('marks a merged pull request with a check icon', async () => {
+  const { focus, updates } = await mountWithStates({ [urlOf('a')]: { state: 'MERGED', isDraft: false } })
+  await focus('a')
+  assert.equal(updates()[0].icon, 'check')
+})
+
+test('puts the usual icon back after leaving a merged pull request', async () => {
+  const { focus, updates } = await mountWithStates({
+    [urlOf('a')]: { state: 'MERGED', isDraft: false },
+    [urlOf('b')]: { state: 'OPEN', isDraft: false },
+  })
+  await focus('a')
+  await focus('b')
+  assert.deepEqual(
+    updates().map(({ icon }) => icon),
+    ['check', 'open-external'],
+  )
 })
 
 test('names the state in the tooltip', async () => {
