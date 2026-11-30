@@ -4,7 +4,7 @@
   "execution": "trusted-worker",
   "id": "open-pr",
   "name": "Open Pull Request",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Colours a status bar button by the focused workspace's pull request state; press it or ⌘⌥P to show Source Control. macOS only.",
   "author": { "name": "Fullchee Zhang", "url": "https://github.com/Fullchee" },
   "repository": "https://github.com/Fullchee/orca-open-pr",
