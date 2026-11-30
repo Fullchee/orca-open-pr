@@ -4,7 +4,7 @@
   "execution": "trusted-worker",
   "id": "open-pr",
   "name": "Open Pull Request",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Opens the focused workspace's pull request in Orca's browser with one key press (⌘⌥P) or a status bar button. macOS only.",
   "author": { "name": "Fullchee Zhang", "url": "https://github.com/Fullchee" },
   "repository": "https://github.com/Fullchee/orca-open-pr",
