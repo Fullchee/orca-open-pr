@@ -12,13 +12,13 @@ It opens the pull request Orca linked to the workspace, in a browser tab of that
 
 The **PR** button's colour shows the pull request's state. It updates when you switch workspaces and every minute.
 
-| State           | Colour                                   |
-| --------------- | ---------------------------------------- |
-| Open            | Green                                    |
-| Draft           | Amber                                    |
-| Merged          | Your theme's accent (Orca has no purple) |
-| Closed          | Red                                      |
-| No pull request | Grey                                     |
+| State           | Colour                                                  |
+| --------------- | ------------------------------------------------------- |
+| Open            | Green                                                   |
+| Draft           | Amber                                                   |
+| Merged          | Your theme's accent, with a ✓ icon (Orca has no purple) |
+| Closed          | Red                                                     |
+| No pull request | Grey                                                    |
 
 ## Install
 
