@@ -1,5 +1,7 @@
 # Open Pull Request for Orca
 
+Playbook: `~/personal-projects/home/docs/playbooks/orca-plugin.md`. Add lessons that apply to every project of this type there, not here.
+
 An Orca plugin that opens the focused workspace's pull request in the browser. See [README.md](README.md) for use and development commands.
 
 ## Ship every change to the running Orca
